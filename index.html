@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Syalwa FreshBite — Smoothies, Juice & Healthy Food</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #FAF7F2;
+            --fg: #1A1A1A;
+            --muted: #8C8577;
+            --accent: #E76F51;
+            --accent2: #2D6A4F;
+            --card: #FFFFFF;
+            --border: #E8E2D9;
+            --cream: #F5F0E8;
+            --green-light: #D8F3DC;
+            --orange-light: #FDEBD0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+        }
+        .font-display { font-family: 'Playfair Display', serif; }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            animation: blobFloat 12s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        .blob-1 { width: 400px; height: 400px; background: #2D6A4F; top: -100px; left: -100px; }
+        .blob-2 { width: 350px; height: 350px; background: #E76F51; top: 50px; right: -80px; animation-delay: -4s; }
+        .blob-3 { width: 300px; height: 300px; background: #F4A261; bottom: -50px; left: 30%; animation-delay: -8s; }
+
+        @keyframes blobFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 15px) scale(0.95); }
+            100% { transform: translate(10px, -10px) scale(1.02); }
+        }
+
+        .float-fruit {
+            position: absolute;
+            font-size: 2.5rem;
+            animation: fruitFloat 6s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        @keyframes fruitFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .product-card {
+            transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), box-shadow 0.35s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+        }
+        .product-card .img-wrap img {
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .img-wrap img {
+            transform: scale(1.08);
+        }
+
+        .cat-pill {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cat-pill.active {
+            background: var(--accent2) !important;
+            color: #fff !important;
+            box-shadow: 0 4px 15px rgba(45,106,79,0.3);
+        }
+        .cat-pill:not(.active):hover {
+            background: var(--green-light);
+        }
+
+        .btn-add {
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-add::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+        .btn-add:hover::after {
+            transform: translateX(0);
+        }
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        .cart-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .cart-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .cart-panel {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(.22,.68,0,1.01);
+        }
+        .cart-overlay.open .cart-panel {
+            transform: translateX(0);
+        }
+
+        .toast {
+            animation: toastIn 0.4s ease, toastOut 0.4s ease 1.8s forwards;
+        }
+        @keyframes toastIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+
+        .qty-btn { transition: background 0.2s ease; }
+        .qty-btn:hover { background: var(--green-light); }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .navbar {
+            transition: background 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+        }
+        .navbar.scrolled {
+            background: rgba(250,247,242,0.85);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+        }
+
+        .badge-bounce {
+            animation: badgePop 0.4s cubic-bezier(.22,.68,0,1.2);
+        }
+        @keyframes badgePop {
+            0% { transform: scale(0.5); }
+            60% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-box {
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(.22,.68,0,1.01);
+        }
+        .modal-overlay.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(231,111,81,0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(231,111,81,0); }
+            100% { box-shadow: 0 0 0 0 rgba(231,111,81,0); }
+        }
+        .cart-pulse { animation: pulseRing 1s ease; }
+
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.15);
+            border-color: var(--accent2);
+        }
+
+        .hero-title span {
+            display: inline-block;
+            animation: heroWord 0.8s ease backwards;
+        }
+        @keyframes heroWord {
+            from { opacity: 0; transform: translateY(40px) rotateX(30deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+        .hero-subtitle { animation: fadeUp 0.8s ease 0.5s backwards; }
+        .hero-cta { animation: fadeUp 0.8s ease 0.8s backwards; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-item { transition: transform 0.3s ease; }
+        .stat-item:hover { transform: translateY(-4px); }
+
+        /* WA button khusus */
+        .btn-whatsapp {
+            background: #25D366;
+            transition: all 0.25s ease;
+        }
+        .btn-whatsapp:hover {
+            background: #1EBE57;
+            box-shadow: 0 6px 25px rgba(37,211,102,0.35);
+            transform: translateY(-1px);
+        }
+        .btn-whatsapp:active {
+            transform: scale(0.97);
+        }
+
+        /* Success checkmark animasi */
+        .success-circle {
+            animation: successPop 0.6s cubic-bezier(.22,.68,0,1.2);
+        }
+        @keyframes successPop {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-check {
+            animation: checkDraw 0.5s ease 0.3s backwards;
+        }
+        @keyframes checkDraw {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-4" id="navbar">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg" style="background: var(--accent2);">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <span class="font-display text-xl font-bold tracking-tight" style="color: var(--fg);">Juice Syalwa FreshBite</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium" style="color: var(--muted);">
+            <a href="#menu" class="hover:text-[var(--accent2)] transition-colors">Menu</a>
+            <a href="#tentang" class="hover:text-[var(--accent2)] transition-colors">Tentang</a>
+            <a href="#kontak" class="hover:text-[var(--accent2)] transition-colors">Kontak</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleCart()" class="relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors" style="background: var(--cream);" aria-label="Buka keranjang belanja">
+                <i class="fa-solid fa-bag-shopping text-[var(--fg)]"></i>
+                <span id="cartBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center hidden" style="background: var(--accent);">0</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<header class="relative min-h-[92vh] flex items-center overflow-hidden" style="background: linear-gradient(160deg, #FAF7F2 0%, #D8F3DC 40%, #FDEBD0 100%);">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="float-fruit" style="top:15%; left:8%;">🥝</div>
+    <div class="float-fruit" style="top:25%; right:12%; animation-delay:-1.5s;">🥭</div>
+    <div class="float-fruit" style="bottom:20%; left:15%; animation-delay:-3s;">🍓</div>
+    <div class="float-fruit" style="bottom:30%; right:8%; animation-delay:-4.5s;">🫐</div>
+    <div class="float-fruit" style="top:50%; left:50%; animation-delay:-2s;">🥑</div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-24 w-full">
+        <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold mb-6" style="background: var(--green-light); color: var(--accent2);">
+                <i class="fa-solid fa-sparkles"></i> Segar Setiap Hari
+            </div>
+            <h1 class="font-display text-5xl md:text-7xl font-black leading-[1.05] mb-6 hero-title" style="color: var(--fg);">
+                <span style="animation-delay:0.1s;">Nikmati</span>
+                <span style="animation-delay:0.25s;">Kesehatan</span><br>
+                <span style="animation-delay:0.4s; color:var(--accent2);">Dalam</span>
+                <span style="animation-delay:0.55s; color:var(--accent);">Setiap</span>
+                <span style="animation-delay:0.7s;">Gigitan</span>
+            </h1>
+            <p class="text-lg md:text-xl leading-relaxed mb-8 hero-subtitle" style="color: var(--muted);">
+                Smoothies, jus segar, dan makanan sehat yang dibuat dari bahan-bahan pilihan terbaik. Tanpa pengawet, tanpa pemanis buatan.
+            </p>
+            <div class="flex flex-wrap gap-4 hero-cta">
+                <a href="#menu" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-white font-semibold text-sm transition-all hover:shadow-lg hover:shadow-[rgba(45,106,79,0.25)] hover:-translate-y-0.5" style="background: var(--accent2);">
+                    <i class="fa-solid fa-utensils"></i> Lihat Menu
+                </a>
+                <a href="#tentang" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-sm transition-all hover:-translate-y-0.5" style="background: var(--card); color: var(--fg); border: 1px solid var(--border);">
+                    Tentang Kami
+                </a>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-6 md:gap-12 mt-16">
+            <div class="stat-item">
+                <div class="text-3xl font-bold font-display" style="color: var(--accent2);">50+</div>
+                <div class="text-xs mt-1" style="color: var(--muted);">Varian Menu</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-3xl font-bold font-display" style="color: var(--accent);">10K+</div>
+                <div class="text-xs mt-1" style="color: var(--muted);">Pelanggan Puas</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-3xl font-bold font-display" style="color: var(--accent2);">100%</div>
+                <div class="text-xs mt-1" style="color: var(--muted);">Bahan Alami</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-3xl font-bold font-display" style="color: var(--accent);">4.9</div>
+                <div class="text-xs mt-1" style="color: var(--muted);">Rating Rata-rata</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Menu -->
+<section id="menu" class="py-20 md:py-28 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 reveal">
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4" style="background: var(--orange-light); color: var(--accent);">Menu Kami</span>
+            <h2 class="font-display text-4xl md:text-5xl font-black mb-4" style="color: var(--fg);">Pilihan Terbaik untukmu</h2>
+            <p class="max-w-lg mx-auto" style="color: var(--muted);">Semua produk dibuat segar setiap hari dengan bahan-bahan berkualitas tinggi</p>
+        </div>
+        <div class="flex flex-col md:flex-row items-center gap-4 mb-10 reveal">
+            <div class="relative flex-1 w-full md:max-w-sm">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-sm" style="color: var(--muted);"></i>
+                <input type="text" id="searchInput" placeholder="Cari menu favorit..." class="search-input w-full pl-11 pr-5 py-3 rounded-xl text-sm border" style="background: var(--card); border-color: var(--border); color: var(--fg);">
+            </div>
+            <div class="flex flex-wrap gap-2" id="categoryFilters">
+                <button class="cat-pill active px-5 py-2.5 rounded-xl text-sm font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-cat="semua">Semua</button>
+                <button class="cat-pill px-5 py-2.5 rounded-xl text-sm font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-cat="smoothies"><i class="fa-solid fa-blender mr-1.5"></i>Smoothies</button>
+                <button class="cat-pill px-10 py-2.5 rounded-xl text-sm font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-cat="juice"><i class="fa-solid fa-glass-water mr-1.5"></i>Juice</button>
+                <button class="cat-pill px-5 py-2.5 rounded-xl text-sm font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-cat="makanan"><i class="fa-solid fa-bowl-food mr-1.5"></i>Makanan</button>
+                <button class="cat-pill px-10 py-2.5 rounded-xl text-sm font-semibold" style="background: var(--card); border: 1px solid var(--border);" data-cat="milk"><i class="fa-solid fa-glass-water mr-1.5"></i>Milk Drink</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="productGrid"></div>
+        <div id="emptyState" class="hidden text-center py-20">
+            <i class="fa-solid fa-face-sad-tear text-5xl mb-4" style="color: var(--border);"></i>
+            <p class="text-lg font-semibold" style="color: var(--muted);">Menu tidak ditemukan</p>
+            <p class="text-sm mt-1" style="color: var(--border);">Coba kata kunci lain atau ganti kategori</p>
+        </div>
+    </div>
+</section>
+
+<!-- Tentang -->
+<section id="tentang" class="py-20 md:py-28 px-4 md:px-8" style="background: linear-gradient(180deg, var(--green-light) 0%, var(--bg) 100%);">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div class="reveal">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4" style="background: var(--green-light); color: var(--accent2); border: 1px solid rgba(45,106,79,0.2);">Tentang Kami</span>
+                <h2 class="font-display text-4xl md:text-5xl font-black mb-6" style="color: var(--fg);">Komitmen pada<br>Kesegaran</h2>
+                <p class="leading-relaxed mb-6" style="color: var(--muted);">
+                    FreshBite lahir dari kecintaan kami terhadap makanan dan minuman sehat. Setiap produk kami dibuat langsung setelah pesanan masuk, memastikan kamu mendapatkan nutrisi maksimal dari setiap bahan.
+                </p>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--accent2); color: white;"><i class="fa-solid fa-seedling text-sm"></i></div>
+                        <div><h4 class="font-semibold text-sm mb-0.5">Bahan Organik Pilihan</h4><p class="text-xs leading-relaxed" style="color: var(--muted);">Semua buah dan sayur dipilih langsung dari petani lokal terpercaya</p></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--accent); color: white;"><i class="fa-solid fa-heart-pulse text-sm"></i></div>
+                        <div><h4 class="font-semibold text-sm mb-0.5">Tanpa Pengawet</h4><p class="text-xs leading-relaxed" style="color: var(--muted);">Zero pengawet buatan, pemanis sintetis, atau bahan kimia berbahaya</p></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--accent2); color: white;"><i class="fa-solid fa-bolt text-sm"></i></div>
+                        <div><h4 class="font-semibold text-sm mb-0.5">Dibuat Segar</h4><p class="text-xs leading-relaxed" style="color: var(--muted);">Pesanan dibuat setelah kamu order, bukan stock yang sudah disimpan</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal grid grid-cols-2 gap-4">
+                <img src="https://tse2.mm.bing.net/th/id/OIP.yZEs2OdaCDer2Bxk-dTM_wHaEo?pid=Api&P=0&h=180" alt="Bahan segar" class="rounded-2xl object-cover w-full h-64 md:h-80">
+                <img src="https://tse4.mm.bing.net/th/id/OIP.tO4UND_I-y9s9S_mWwlEtAHaEK?pid=Api&P=0&h=180" alt="Proses pembuatan" class="rounded-2xl object-cover w-full h-64 md:h-80 mt-8">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Kontak -->
+<section id="kontak" class="py-20 md:py-28 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 reveal">
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4" style="background: var(--orange-light); color: var(--accent);">Hubungi Kami</span>
+            <h2 class="font-display text-4xl md:text-5xl font-black mb-4" style="color: var(--fg);">Ada Pertanyaan?</h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto reveal">
+            <div class="text-center p-6 rounded-2xl" style="background: var(--card); border: 1px solid var(--border);">
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: var(--green-light); color: var(--accent2);"><i class="fa-solid fa-location-dot text-xl"></i></div>
+                <h4 class="font-semibold text-sm mb-1">Lokasi</h4>
+                <p class="text-xs" style="color: var(--muted);">Jl. Proklamasi Depan Gg Puskesmas tunggakjati </p>
+            </div>
+            <div class="text-center p-6 rounded-2xl" style="background: var(--card); border: 1px solid var(--border);">
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: var(--orange-light); color: var(--accent);"><i class="fa-solid fa-phone text-xl"></i></div>
+                <h4 class="font-semibold text-sm mb-1">WhatsApp</h4>
+                <p class="text-xs" style="color: var(--muted);">+62 858-1778-0209</p>
+            </div>
+            <div class="text-center p-6 rounded-2xl" style="background: var(--card); border: 1px solid var(--border);">
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style="background: var(--green-light); color: var(--accent2);"><i class="fa-solid fa-clock text-xl"></i></div>
+                <h4 class="font-semibold text-sm mb-1">Jam Buka</h4>
+                <p class="text-xs" style="color: var(--muted);">Setiap Hari 07.00 – 21.00</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-10 px-4 md:px-8" style="background: var(--fg); color: rgba(255,255,255,0.5);">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold" style="background: var(--accent2);"><i class="fa-solid fa-leaf"></i></div>
+            <span class="font-display text-white font-bold">FreshBite Syalwa</span>
+        </div>
+        <p class="text-xs">&copy; 2026 FreshBite Syalwa. Semua hak dilindungi.</p>
+        <div class="flex gap-3">
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:bg-white/10" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:bg-white/10" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:bg-white/10" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+    </div>
+</footer>
+
+<!-- Cart Sidebar -->
+<div class="cart-overlay fixed inset-0 z-[60]" id="cartOverlay">
+    <div class="absolute inset-0 bg-black/30" onclick="toggleCart()"></div>
+    <div class="cart-panel absolute right-0 top-0 bottom-0 w-full max-w-md flex flex-col" style="background: var(--bg);">
+        <div class="flex items-center justify-between p-6 border-b" style="border-color: var(--border);">
+            <h3 class="font-display text-xl font-bold">Keranjang Belanja</h3>
+            <button onclick="toggleCart()" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--cream)]" aria-label="Tutup keranjang"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6" id="cartItems"></div>
+        <div class="p-6 border-t" style="border-color: var(--border);" id="cartFooter"></div>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay fixed inset-0 z-[70] flex items-center justify-center p-4" id="checkoutModal">
+    <div class="absolute inset-0 bg-black/40" onclick="closeCheckout()"></div>
+    <div class="modal-box relative w-full max-w-lg rounded-2xl p-8 max-h-[90vh] overflow-y-auto" style="background: var(--bg);">
+        <button onclick="closeCheckout()" class="absolute top-4 right-4 w-9 h-9 rounded-lg flex items-center justify-center transition-colors hover:bg-[var(--cream)]" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+
+        <!-- Form -->
+        <div id="checkoutForm">
+            <h3 class="font-display text-2xl font-bold mb-1">Checkout</h3>
+            <p class="text-sm mb-6" style="color: var(--muted);">Pesanan akan dikirim via WhatsApp</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="custName" placeholder="Masukkan nama kamu" class="search-input w-full px-4 py-3 rounded-xl text-sm border" style="background: var(--card); border-color: var(--border); color: var(--fg);">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Nomor WhatsApp</label>
+                    <input type="tel" id="custPhone" placeholder="08xxxxxxxxxx" class="search-input w-full px-4 py-3 rounded-xl text-sm border" style="background: var(--card); border-color: var(--border); color: var(--fg);">
+                    <p class="text-[10px] mt-1" style="color: var(--muted);">Nomor ini digunakan untuk mengirim detail pesanan</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Metode Pesanan</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectMethod('ambil')" class="method-btn px-4 py-3 rounded-xl text-sm font-medium border text-center transition-all" style="border-color: var(--border); background: var(--card);" data-method="ambil">
+                            <i class="fa-solid fa-store block text-lg mb-1" style="color: var(--accent2);"></i>Ambil Sendiri
+                        </button>
+                        <button onclick="selectMethod('antar')" class="method-btn px-4 py-3 rounded-xl text-sm font-medium border text-center transition-all" style="border-color: var(--border); background: var(--card);" data-method="antar">
+                            <i class="fa-solid fa-motorcycle block text-lg mb-1" style="color: var(--accent);"></i>Diantar
+                        </button>
+                    </div>
+                </div>
+                <div id="addressField" class="hidden">
+                    <label class="block text-xs font-semibold mb-1.5">Alamat Pengiriman</label>
+                    <textarea id="custAddress" rows="3" placeholder="Tulis alamat lengkap..." class="search-input w-full px-4 py-3 rounded-xl text-sm border resize-none" style="background: var(--card); border-color: var(--border); color: var(--fg);"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Metode Pembayaran</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="selectPayment('transfer')" class="pay-btn px-3 py-2.5 rounded-xl text-xs font-medium border text-center transition-all" style="border-color: var(--border); background: var(--card);" data-pay="transfer">
+                            <i class="fa-solid fa-building-columns block text-base mb-1" style="color: var(--accent2);"></i>Transfer
+                        </button>
+                        <button onclick="selectPayment('ewallet')" class="pay-btn px-3 py-2.5 rounded-xl text-xs font-medium border text-center transition-all" style="border-color: var(--border); background: var(--card);" data-pay="ewallet">
+                            <i class="fa-solid fa-wallet block text-base mb-1" style="color: var(--accent);"></i>E-Wallet
+                        </button>
+                        <button onclick="selectPayment('cash')" class="pay-btn px-3 py-2.5 rounded-xl text-xs font-medium border text-center transition-all" style="border-color: var(--border); background: var(--card);" data-pay="cash">
+                            <i class="fa-solid fa-money-bill-wave block text-base mb-1" style="color: #F59E0B;"></i>Cash
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Catatan (opsional)</label>
+                    <input type="text" id="custNote" placeholder="Misal: kurang gula, tambah es..." class="search-input w-full px-4 py-3 rounded-xl text-sm border" style="background: var(--card); border-color: var(--border); color: var(--fg);">
+                </div>
+                <div id="checkoutError" class="hidden text-xs font-medium p-3 rounded-lg" style="background: #FEE2E2; color: #DC2626;"></div>
+            </div>
+            <!-- Tombol kirim WhatsApp -->
+            <button onclick="sendToWhatsApp()" class="btn-whatsapp w-full mt-6 py-3.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-lg"></i>Kirim Pesanan via WhatsApp
+            </button>
+        </div>
+
+        <!-- Success State -->
+        <div id="checkoutSuccess" class="hidden text-center py-6">
+            <div class="success-circle w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5" style="background: #25D366;">
+                <i class="fa-brands fa-whatsapp text-white text-3xl success-check"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold mb-2">Pesanan Terkirim!</h3>
+            <p class="text-sm mb-2" style="color: var(--muted);">Detail pesanan sudah dikirim ke WhatsApp kamu.</p>
+            <p class="text-xs mb-1" style="color: var(--muted);">Silakan konfirmasi ke admin untuk memproses pesanan.</p>
+            <div class="mt-4 p-4 rounded-xl text-left text-xs space-y-1.5 mb-6" id="orderReceipt" style="background: var(--cream); color: var(--fg);"></div>
+            <button onclick="closeCheckout(); resetCart();" class="w-full py-3 rounded-xl text-white font-semibold text-sm transition-all" style="background: var(--accent2);">
+                Kembali ke Menu
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2" id="toastContainer"></div>
+
+<script>
+// =============================================
+// NOMOR WA TOKO — GANTI DENGAN NOMOR ANDA
+// Format: kode negara + nomor (tanpa + atau spasi)
+// Contoh: 6281234567890
+// =============================================
+const STORE_WHATSAPP = "6285817780209";
+
+// === DATA PRODUK ===
+const products = [
+    { id: 1, name: "Smoothies Alpukat", desc: "alpikat seger,gula murni,cheesee", price: 15000, cat: "smoothies", img: "https://assets.pikiran-rakyat.com/crop/0x0:0x0/750x500/photo/2022/07/29/3524045949.png", badge: "Best Seller", cal: "160 kkal" },
+    { id: 2, name: "Smoothies Mango Arum manis", desc: "Mangga matang, cheesee, susu Premium, es", price: 15000, cat: "smoothies", img: "https://image-asset.parto.id/i/7r/107de3825d9698925bef29664822f4d5.jpg", badge: null, cal: "130 kkal" },
+    { id: 3, name: "Strowberry Smoothies", desc: "Strawberry,susu premium,cheesee", price: 15000, cat: "smoothies", img: "https://static.vecteezy.com/system/resources/thumbnails/039/651/478/small_2x/ai-generated-strawberry-milkshake-with-splash-free-photo.jpg", badge: "Baru", cal: "135 kkal" },
+    { id: 4, name: "Dragon smoothies", desc: "Buah naga, keju, cheesee, susu premium", price: 15000, cat: "smoothies", img: "https://tse4.mm.bing.net/th/id/OIP.AWUDZ3tYzKYT5MfBz7I1RAHaFk?pid=Api&P=0&h=180", badge: null, cal: "120 kkal" },
+    { id: 5, name: "Chocolate Banana Smoothies", desc: "Pisang, cokelat, susu oat, selai kacang", price: 15000, cat: "smoothies", img: "https://tse2.mm.bing.net/th/id/OIP.UEsgdwOI7Phrdxn8ZiYzKwHaEK?pid=Api&P=0&h=180", badge: "Favorit", cal: "210 kkal" },
+    { id: 6, name: "Nanas Smoothie", desc: "nanas, susu segar, gula aren, es", price: 15000, cat: "smoothies", img: "https://tse2.mm.bing.net/th/id/OIP.jUwfH3NYo6Lp65P8zGUQiAHaHa?pid=Api&P=0&h=180", badge: null, cal: "265 kkal" },
+    { id: 7, name: "Durian Smoothie", desc: "Durian, susu segar, gula aren, es", price: 15000, cat: "smoothies", img: "https://tse4.mm.bing.net/th/id/OIP.Es0aeLLlUk3Um2VK4nkiKAHaEk?pid=Api&P=0&h=180", badge: null, cal: "265 kkal" },
+    { id: 8, name: "Melon Smoothie", desc: "Melon, susu segar, gula aren, es", price: 15000, cat: "smoothies", img: "https://tse1.mm.bing.net/th/id/OIP.Nzw9duqm7tNFW4bS70KfQwHaHa?pid=Api&P=0&h=180", badge: null, cal: "265 kkal" },
+   
+    // === juice ===
+    { id: 10, name: "Fresh Orange Juice/Jeruk peras", desc: "Jeruk manis segar diperas langsung", price: 10000, cat: "juice", img: "https://tse1.mm.bing.net/th/id/OIP.fCrG8em91plsBAI7eTTILgHaFj?pid=Api&P=0&h=180", badge: null, cal: "110 kkal" },
+    { id: 11, name: "Watermelon Juice", desc: "Semangka merah segar tanpa gula", price: 10000, cat: "juice", img: "https://tse4.mm.bing.net/th/id/OIP.SZCdtY_ATXhQ57Os8tf_FAHaEK?pid=Api&P=0&h=180", badge: "", cal: "65 kkal" },
+    { id: 12, name: "Melon Juice", desc: "Melon segar, gula, susu UHT", price: 10000, cat: "juice", img: "https://tse1.mm.bing.net/th/id/OIP.lGaptPjhCGt3mK-7VPKs5AHaG9?pid=Api&P=0&h=180", badge: "", cal: "90 kkal" },
+    { id: 13, name: "Carrot Juice", desc: "Wortel, susu, gula, ", price: 10000, cat: "juice", img: "https://tse4.mm.bing.net/th/id/OIP.RhzerDU_uVn62twQZL0G9QHaE8?pid=Api&P=0&h=180", badge: null, cal: "120 kkal" },
+    { id: 14, name: "Apel Juice", desc: "Apel, gula, susu,", price: 10000, cat: "juice", img: "https://tse4.mm.bing.net/th/id/OIP.liLjI07V_otatCkXR4lkFwHaEK?pid=Api&P=0&h=180", badge: null, cal: "135 kkal" },
+    { id: 15, name: "Tomato Juice", desc: "Tomat segar, gula,", price: 10000, cat: "juice", img: "https://tse3.mm.bing.net/th/id/OIP.mkSVaJU2LqyHQREHDxpkqgHaE8?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 16, name: "Manggo Juice", desc: "Mangga segar, gula,", price: 10000, cat: "juice", img: "https://tse1.mm.bing.net/th/id/OIP.L5wTh8yiSlhu483rgpFV1AHaE8?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 17, name: "Buah naga Juice", desc: "Buah Naga segar, gula,", price: 10000, cat: "juice", img: "https://tse1.mm.bing.net/th/id/OIP.L5wTh8yiSlhu483rgpFV1AHaE8?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 18, name: "Aple Juice", desc: "Aple segar, gula,", price: 10000, cat: "juice", img: "https://tse4.mm.bing.net/th/id/OIP.7wg_rWWRTElhfv7mW_NtYAHaHa?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 19, name: "Belimbing Juice", desc: "Belimbing segar, gula,", price: 10000, cat: "juice", img: "https://tse2.mm.bing.net/th/id/OIP.rE66aF28-7mmZuSEcCz5qgHaEK?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 20, name: "Terong belanda Juice", desc: "Terong bela ndasegar, gula,", price: 10000, cat: "juice", img: "https://tse3.mm.bing.net/th/id/OIP.U6g8kk3KqF176GsvyeATIgAAAA?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 21, name: "Pisang Juice", desc: "Pisang segar, gula,", price: 10000, cat: "juice", img: "https://tse1.mm.bing.net/th/id/OIP.P2e32kg6VoUq85pZ6k4snQHaFj?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    // === makanan ===
+    { id: 22, name: "Risol Solo", desc: "telur, daging ayam", price: 2500, cat: "makanan", img: "https://tse3.mm.bing.net/th/id/OIP.gskPgvtTqHs218ywuOuQ_gHaEK?pid=Api&P=0&h=180", badge: "Premium", cal: "350 kkal" },
+    { id: 23, name: "Tahu Isi", desc: "isian sayuran", price: 2000, cat: "makanan", img: "https://tse2.mm.bing.net/th/id/OIP.CkNkWh4NQ4HgqtPhfNQTcgHaD4?pid=Api&P=0&h=180", badge: "Best Seller", cal: "480 kkal" },
+    { id: 24, name: "Pastel isi Bihun", desc: "isian sayuran", price: 2000, cat: "makanan", img: "https://tse2.mm.bing.net/th/id/OIP.Tmu9KHgVMt3HgjQLSR8C4QHaE7?pid=Api&P=0&h=180", badge: null, cal: "290 kkal" },
+    { id: 25, name: "Tempe goreng", desc: "tempe seger,goreng dadakan,masih anget", price: 2000, cat: "makanan", img: "https://tse4.mm.bing.net/th/id/OIP.TPMaGZoapKUbOcRIoYBDUAHaE7?pid=Api&P=0&h=180", badge: "Baru", cal: "340 kkal" },
+    { id: 26, name: "Putu ayu", desc: "Putu ayu anget", price: 1500, cat: "makanan", img: "https://tse1.mm.bing.net/th/id/OIP.npi3Z2Y5MdTCZ1dW13z05gHaE8?pid=Api&P=0&h=180", badge: null, cal: "280 kkal" },
+    { id: 27, name: "Dadar gulung", desc: "Asli dari beras ketan ", price: 2000, cat: "makanan", img: "https://tse1.mm.bing.net/th/id/OIP.ES7VuLhV7gesdDRCCmSBVAHaEK?pid=Api&P=0&h=180", badge: null, cal: "260 kkal" },
+    { id: 28, name: "pisang Krispi", desc: "dari pisang asli,", price: 5000, cat: "makanan", img: "https://tse2.mm.bing.net/th/id/OIP.0W6xUDq55cV5Ti4MkJWdRwHaD4?pid=Api&P=0&h=180", badge: null, cal: "310 kkal" },
+    { id: 29, name: "ketang cruly", desc: "asli dari kentang", price: 5000, cat: "makanan", img: "https://tse4.mm.bing.net/th/id/OIP.Gv8WOiGi2THg0vSgU_mNjgHaHa?pid=Api&P=0&h=180", badge: "Favorit", cal: "150 kkal" },
+    // === minuman ===
+    { id: 30, name: "Rasa Taro milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse2.mm.bing.net/th/id/OIP.j42PC-cNcP2RNFpD--p2TAHaHa?pid=Api&P=0&h=180", badge: null, cal: "100 kkal" },
+    { id: 31, name: "Rasa Mangga milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse1.mm.bing.net/th/id/OIP.j7aPPds7LcJGWMuijsMrUAHaE8?pid=Api&P=0&h=180", badge: "", cal: "65 kkal" },
+    { id: 32, name: "Rasa Avocado milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse4.mm.bing.net/th/id/OIP.iLcbSvIZfylMy21rnl2hbQHaE8?pid=Api&P=0&h=180", badge: "", cal: "90 kkal" },
+    { id: 33, name: "Rasa Durian milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse1.mm.bing.net/th/id/OIP.464Mh05z_6cQxOfZr_wSnAHaFa?pid=Api&P=0&h=180", badge: null, cal: "100 kkal" },
+    { id: 34, name: "Rasa Strobery milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse1.mm.bing.net/th/id/OIP.eip9D9xyJMsON4VCXQAlbAHaHa?pid=Api&P=0&h=180", badge: null, cal: "105 kkal" },
+    { id: 35, name: "Rasa Red velvet milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse2.mm.bing.net/th/id/OIP.hP96TS_Baxh_OY_AR8OU4QHaE_?pid=Api&P=0&h=180", badge: null, cal: "75 kkal" },
+    { id: 36, name: "Rasa Matcha milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse3.mm.bing.net/th/id/OIP.JmkxzaVJsfQH1Wf2I6wukwHaHa?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+    { id: 37, name: "Rasa Hazelnut milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse2.mm.bing.net/th/id/OIP.kEjm0Wx9bC9PMahdQ6x_UwHaHa?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+    { id: 38, name: "Rasa Choco milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse3.mm.bing.net/th/id/OIP.W2khoxZ6VKxdyt4M-ihiVQHaDs?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+    { id: 39, name: "Rasa Banana milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse2.mm.bing.net/th/id/OIP.BhmKtY391b0eBiUMYhFwJQHaHa?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+    { id: 40, name: "Rasa Green Tea milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse3.mm.bing.net/th/id/OIP.P_wJmRE8bCvfOGadP28-rAHaHa?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+    { id: 41, name: "Rasa Cappucino milk drink", desc: "Pilihan dari sebuk premium", price: 10000, cat: "milk", img: "https://tse2.mm.bing.net/th/id/OIP.UjS0uXKBvD1KEvy8mzou1wHaFU?pid=Api&P=0&h=180", badge: null, cal: "55 kkal" },
+
+];
+
+// === STATE ===
+let cart = [];
+let activeCategory = "semua";
+let searchQuery = "";
+let selectedMethod = null;
+let selectedPayment = null;
+
+function formatRp(num) {
+    return "Rp " + num.toLocaleString("id-ID");
+}
+
+// === RENDER PRODUK ===
+function renderProducts() {
+    const grid = document.getElementById("productGrid");
+    const empty = document.getElementById("emptyState");
+    let filtered = products.filter(p => {
+        const matchCat = activeCategory === "semua" || p.cat === activeCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.desc.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+    });
+    if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+    }
+    empty.classList.add("hidden");
+    const badgeColor = {
+        "Best Seller": "background: var(--accent); color: white;",
+        "Baru": "background: var(--accent2); color: white;",
+        "Favorit": "background: #F59E0B; color: white;",
+        "Premium": "background: #7C3AED; color: white;",
+       
+    };
+    const catLabel = { smoothies: "Smoothies", juice: "Juice", makanan: "Makanan", milk: "Milk Drink" };
+    const catColor = { smoothies: "var(--accent2)", juice: "var(--accent)", makanan: "#F59E0B", milk: "var(--accent)"};
+
+    grid.innerHTML = filtered.map((p, i) => `
+    <div class="product-card rounded-2xl overflow-hidden reveal" style="background: var(--card); border: 1px solid var(--border); animation-delay: ${i * 0.06}s;">
+        <div class="img-wrap relative overflow-hidden" style="height: 200px;">
+            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy">
+            ${p.badge ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide" style="${badgeColor[p.badge] || ''}">${p.badge}</span>` : ''}
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-semibold" style="background: rgba(255,255,255,0.9); color: ${catColor[p.cat]};">${catLabel[p.cat]}</span>
+        </div>
+        <div class="p-4">
+            <h3 class="font-semibold text-sm mb-1 leading-snug">${p.name}</h3>
+            <p class="text-xs mb-3 leading-relaxed" style="color: var(--muted);">${p.desc}</p>
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-[10px] px-2 py-0.5 rounded-md" style="background: var(--cream); color: var(--muted);"><i class="fa-solid fa-fire-flame-curved mr-1"></i>${p.cal}</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="font-bold text-base" style="color: var(--accent2);">${formatRp(p.price)}</span>
+                <button onclick="addToCart(${p.id})" class="btn-add w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm" style="background: var(--accent2);" aria-label="Tambah ${p.name} ke keranjang">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+        </div>
+    </div>`).join("");
+    requestAnimationFrame(() => {
+        document.querySelectorAll("#productGrid .reveal").forEach(el => el.classList.add("visible"));
+    });
+}
+
+// === KERANJANG ===
+function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+    const existing = cart.find(c => c.id === id);
+    if (existing) { existing.qty++; } else { cart.push({ ...product, qty: 1 }); }
+    updateCartUI();
+    showToast(`${product.name} ditambahkan`, "success");
+    const badge = document.getElementById("cartBadge");
+    badge.classList.remove("badge-bounce");
+    void badge.offsetWidth;
+    badge.classList.add("badge-bounce");
+    const cartBtn = document.querySelector('[onclick="toggleCart()"]');
+    cartBtn.classList.remove("cart-pulse");
+    void cartBtn.offsetWidth;
+    cartBtn.classList.add("cart-pulse");
+}
+
+function removeFromCart(id) {
+    cart = cart.filter(c => c.id !== id);
+    updateCartUI();
+}
+
+function changeQty(id, delta) {
+    const item = cart.find(c => c.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) { removeFromCart(id); return; }
+    updateCartUI();
+}
+
+function getCartTotal() { return cart.reduce((s, c) => s + c.price * c.qty, 0); }
+function getCartCount() { return cart.reduce((s, c) => s + c.qty, 0); }
+
+function updateCartUI() {
+    const badge = document.getElementById("cartBadge");
+    const count = getCartCount();
+    if (count > 0) { badge.classList.remove("hidden"); badge.textContent = count; }
+    else { badge.classList.add("hidden"); }
+    renderCartItems();
+}
+
+function renderCartItems() {
+    const container = document.getElementById("cartItems");
+    const footer = document.getElementById("cartFooter");
+    if (cart.length === 0) {
+        container.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full text-center">
+            <div class="w-20 h-20 rounded-full flex items-center justify-center mb-4" style="background: var(--cream);"><i class="fa-solid fa-bag-shopping text-2xl" style="color: var(--border);"></i></div>
+            <p class="font-semibold text-sm mb-1">Keranjang masih kosong</p>
+            <p class="text-xs" style="color: var(--muted);">Yuk pilih menu favoritmu!</p>
+        </div>`;
+        footer.innerHTML = "";
+        return;
+    }
+    container.innerHTML = cart.map(c => `
+    <div class="flex gap-3 mb-4 pb-4 border-b" style="border-color: var(--border);">
+        <img src="${c.img}" alt="${c.name}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+        <div class="flex-1 min-w-0">
+            <h4 class="font-semibold text-sm truncate">${c.name}</h4>
+            <p class="text-xs mt-0.5" style="color: var(--accent2);">${formatRp(c.price)}</p>
+            <div class="flex items-center justify-between mt-2">
+                <div class="flex items-center gap-1">
+                    <button onclick="changeQty(${c.id}, -1)" class="qty-btn w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold" style="background: var(--cream);" aria-label="Kurangi"><i class="fa-solid fa-minus text-[9px]"></i></button>
+                    <span class="w-8 text-center text-sm font-semibold">${c.qty}</span>
+                    <button onclick="changeQty(${c.id}, 1)" class="qty-btn w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold" style="background: var(--cream);" aria-label="Tambah"><i class="fa-solid fa-plus text-[9px]"></i></button>
+                </div>
+                <button onclick="removeFromCart(${c.id})" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition-colors hover:bg-red-50 hover:text-red-500" style="color: var(--muted);" aria-label="Hapus"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+        </div>
+    </div>`).join("");
+    const total = getCartTotal();
+    const deliveryFee = selectedMethod === "antar" ? 5000 : 0;
+    const grandTotal = total + deliveryFee;
+    footer.innerHTML = `
+    <div class="space-y-2 mb-4">
+        <div class="flex justify-between text-sm"><span style="color: var(--muted);">Subtotal</span><span class="font-medium">${formatRp(total)}</span></div>
+        ${selectedMethod === "antar" ? `<div class="flex justify-between text-sm"><span style="color: var(--muted);">Ongkos Kirim</span><span class="font-medium">${formatRp(deliveryFee)}</span></div>` : ''}
+        <div class="flex justify-between text-base font-bold pt-2 border-t" style="border-color: var(--border);"><span>Total</span><span style="color: var(--accent2);">${formatRp(grandTotal)}</span></div>
+    </div>
+    <button onclick="openCheckout()" class="btn-whatsapp w-full py-3.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2">
+        <i class="fa-brands fa-whatsapp text-lg"></i>Pesan via WhatsApp
+    </button>`;
+}
+
+function toggleCart() {
+    const overlay = document.getElementById("cartOverlay");
+    overlay.classList.toggle("open");
+    document.body.style.overflow = overlay.classList.contains("open") ? "hidden" : "";
+}
+
+// === CHECKOUT ===
+function openCheckout() {
+    if (cart.length === 0) return;
+    toggleCart();
+    setTimeout(() => {
+        document.getElementById("checkoutModal").classList.add("open");
+        document.body.style.overflow = "hidden";
+    }, 300);
+}
+
+function closeCheckout() {
+    document.getElementById("checkoutModal").classList.remove("open");
+    document.body.style.overflow = "";
+    document.getElementById("checkoutForm").classList.remove("hidden");
+    document.getElementById("checkoutSuccess").classList.add("hidden");
+    document.getElementById("checkoutError").classList.add("hidden");
+    selectedMethod = null;
+    selectedPayment = null;
+    document.querySelectorAll(".method-btn").forEach(b => { b.style.borderColor = "var(--border)"; b.style.background = "var(--card)"; });
+    document.querySelectorAll(".pay-btn").forEach(b => { b.style.borderColor = "var(--border)"; b.style.background = "var(--card)"; });
+    document.getElementById("addressField").classList.add("hidden");
+    ["custName","custPhone","custAddress","custNote"].forEach(id => document.getElementById(id).value = "");
+}
+
+function selectMethod(method) {
+    selectedMethod = method;
+    document.querySelectorAll(".method-btn").forEach(b => {
+        if (b.dataset.method === method) { b.style.borderColor = "var(--accent2)"; b.style.background = "var(--green-light)"; }
+        else { b.style.borderColor = "var(--border)"; b.style.background = "var(--card)"; }
+    });
+    document.getElementById("addressField").classList.toggle("hidden", method !== "antar");
+    renderCartItems();
+}
+
+function selectPayment(pay) {
+    selectedPayment = pay;
+    document.querySelectorAll(".pay-btn").forEach(b => {
+        if (b.dataset.pay === pay) { b.style.borderColor = "var(--accent2)"; b.style.background = "var(--green-light)"; }
+        else { b.style.borderColor = "var(--border)"; b.style.background = "var(--card)"; }
+    });
+}
+
+// === KIRIM VIA WHATSAPP ===
+function sendToWhatsApp() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const note = document.getElementById("custNote").value.trim();
+    const errorEl = document.getElementById("checkoutError");
+
+    // Validasi
+    let errors = [];
+    if (!name) errors.push("Nama harus diisi");
+    if (!phone || !/^08\d{8,12}$/.test(phone)) errors.push("Nomor WhatsApp tidak valid (contoh: 081234567890)");
+    if (!selectedMethod) errors.push("Pilih metode pesanan (Ambil Sendiri / Diantar)");
+    if (selectedMethod === "antar" && !address) errors.push("Alamat pengiriman harus diisi");
+    if (!selectedPayment) errors.push("Pilih metode pembayaran");
+
+    if (errors.length > 0) {
+        errorEl.innerHTML = errors.join("<br>");
+        errorEl.classList.remove("hidden");
+        return;
+    }
+    errorEl.classList.add("hidden");
+
+    // Tampilkan loading
+    const btn = document.querySelector('.btn-whatsapp');
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Menyusun pesan...';
+
+    // Bangun pesan WhatsApp
+    const subtotal = getCartTotal();
+    const deliveryFee = selectedMethod === "antar" ? 10000 : 0;
+    const grandTotal = subtotal + deliveryFee;
+
+    const payLabel = { transfer: "Transfer Bank", ewallet: "E-Wallet (GoPay/OVO/Dana)", cash: "Cash (Bayar di Tempat)" };
+    const methodLabel = { ambil: "Ambil Sendiri", antar: "Diantar" };
+
+    // Nomor order unik
+    const orderNo = "FB" + Date.now().toString().slice(-6);
+
+    let msg = `*================================*
+       FRESHBITE SYALWA - PESANAN BARU
+*================================*\n\n`;
+    msg += `*No. Pesanan:* ${orderNo}\n`;
+    msg += `*Tanggal:* ${new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}\n`;
+    msg += `*Waktu:* ${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}\n\n`;
+    msg += `*--- DATA PELANGGAN ---*\n`;
+    msg += `Nama  : ${name}\n`;
+    msg += `No. WA: ${phone}\n`;
+    if (selectedMethod === "antar") msg += `Alamat: ${address}\n`;
+    msg += `\n*--- DETAIL PESANAN ---*\n`;
+    msg += `Metode  : ${methodLabel[selectedMethod]}\n`;
+    msg += `Bayar   : ${payLabel[selectedPayment]}\n\n`;
+
+    let itemNo = 1;
+    cart.forEach(c => {
+        const sub = c.price * c.qty;
+        msg += `${itemNo}. *${c.name}*\n`;
+        msg += `   ${c.qty}x ${formatRp(c.price)} = ${formatRp(sub)}\n`;
+        itemNo++;
+    });
+
+    msg += `\n*--- RINCIAN PEMBAYARAN ---*\n`;
+    msg += `Subtotal     : ${formatRp(subtotal)}\n`;
+    if (selectedMethod === "antar") msg += `Ongkos kirim : ${formatRp(deliveryFee)}\n`;
+    msg += `*TOTAL BAYAR  : ${formatRp(grandTotal)}*\n`;
+
+    if (note) msg += `\n*Catatan:* ${note}\n`;
+
+    msg += `\n*================================*\n`;
+    msg += `Pesanan ini dibuat melalui website FreshBite Syalwa.\n`;
+    msg += `Mohon konfirmasi ketersediaan menu dan total pembayaran.\n`;
+    msg += `*================================*`;
+
+    // Encode pesan untuk URL
+    const encodedMsg = encodeURIComponent(msg);
+
+    // Gunakan nomor toko sebagai tujuan, bukan nomor pelanggan
+    // Format wa.me: kode negara + nomor tanpa 0 di depan
+    let storeNum = STORE_WHATSAPP;
+    // Jika nomor toko diawali 0, ganti dengan 62
+    if (storeNum.startsWith("0")) storeNum = "62" + storeNum.slice(1);
+
+    const waURL = `https://wa.me/${storeNum}?text=${encodedMsg}`;
+
+    // Simpan receipt untuk ditampilkan di success
+    let receiptHTML = `<div class="font-semibold mb-2" style="color: var(--accent2);">No. ${orderNo}</div>`;
+    cart.forEach(c => {
+        receiptHTML += `<div class="flex justify-between"><span>${c.qty}x ${c.name}</span><span>${formatRp(c.price * c.qty)}</span></div>`;
+    });
+    receiptHTML += `<div class="flex justify-between font-bold pt-2 mt-2 border-t" style="border-color: var(--border);"><span>Total</span><span style="color: var(--accent2);">${formatRp(grandTotal)}</span></div>`;
+    receiptHTML += `<div class="mt-2 text-[11px]" style="color: var(--muted);">${methodLabel[selectedMethod]} — ${payLabel[selectedPayment]}</div>`;
+    document.getElementById("orderReceipt").innerHTML = receiptHTML;
+
+    // Buka WhatsApp setelah delay singkat
+    setTimeout(() => {
+        window.open(waURL, "_blank");
+
+        // Tampilkan success screen
+        document.getElementById("checkoutForm").classList.add("hidden");
+        document.getElementById("checkoutSuccess").classList.remove("hidden");
+
+        // Reset tombol
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    }, 800);
+}
+
+function resetCart() {
+    cart = [];
+    selectedMethod = null;
+    selectedPayment = null;
+    updateCartUI();
+}
+
+// === TOAST ===
+function showToast(msg, type = "success") {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    const icon = type === "success" ? "fa-check-circle" : "fa-exclamation-circle";
+    const color = type === "success" ? "var(--accent2)" : "var(--accent)";
+    toast.className = "toast flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium shadow-lg";
+    toast.style.cssText = `background: var(--card); border: 1px solid var(--border); color: var(--fg);`;
+    toast.innerHTML = `<i class="fa-solid ${icon}" style="color: ${color};"></i> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 2300);
+}
+
+// === FILTER & SEARCH ===
+document.getElementById("categoryFilters").addEventListener("click", e => {
+    const pill = e.target.closest(".cat-pill");
+    if (!pill) return;
+    document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    activeCategory = pill.dataset.cat;
+    renderProducts();
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+    searchQuery = e.target.value;
+    renderProducts();
+});
+
+// === NAVBAR SCROLL ===
+window.addEventListener("scroll", () => {
+    document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 40);
+});
+
+// === SCROLL REVEAL ===
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
+}, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+
+function observeReveals() {
+    document.querySelectorAll(".reveal:not(#productGrid .reveal)").forEach(el => revealObserver.observe(el));
+}
+
+// === INIT ===
+renderProducts();
+observeReveals();
+updateCartUI();
+</script>
+</body>
+</html>
